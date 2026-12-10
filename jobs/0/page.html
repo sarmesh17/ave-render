@@ -1,0 +1,116 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta name="layout" content="full">
+<title>ai-in-android-studio v2 — full-screen real cutaway</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..900&family=Inter+Tight:wght@400..900&display=block" rel="stylesheet">
+<style>
+/* v2 (user 10 Dec 2026, box look out): the official Android Studio + Gemini clip full-bleed (camera push-ins baked
+   into the frames: prompt -> progress -> generated app), one big line bottom left. No credit on screen.
+   Every frame = window.setTime(t), no CSS animation. Frame 0 = the clip (the request being typed). */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: #05060A; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0;
+  background: #05060A; font-family: 'Inter Tight', 'Inter', system-ui, sans-serif; color: #EDEFF2; }
+.fc-fill { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.fc-vig { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none;
+  background: radial-gradient(ellipse 80% 76% at 50% 46%, rgba(0,0,0,0) 60%, rgba(0,0,0,.40) 100%); }
+.fc-blue { background: linear-gradient(100deg, #4EA8FF 0%, #1F6FFF 100%); -webkit-background-clip: text;
+  background-clip: text; color: transparent; }
+
+#as-cv { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#as-scrim { position: absolute; left: -200px; top: 560px; width: 1250px; height: 720px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(5,6,10,.80), rgba(5,6,10,.55) 45%, rgba(5,6,10,0)); }
+#as-glow { position: absolute; left: -60px; top: 620px; width: 640px; height: 420px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(31,111,255,.26), rgba(31,111,255,0)); }
+#as-label { position: absolute; left: 120px; top: 726px; }
+.as-ai { position: relative; font-weight: 800; font-size: 156px; line-height: .92; letter-spacing: -0.025em; white-space: nowrap; }
+.as-sw { position: absolute; left: 0; top: 0; color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(100deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.25) 50%, rgba(255,255,255,0) 60%);
+  background-size: 300% 100%; background-repeat: no-repeat; }
+.as-in { margin-top: 14px; font-weight: 700; font-size: 58px; line-height: 1.05; letter-spacing: -0.01em; color: #EDEFF2;
+  white-space: nowrap; }
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="as-sm" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0 0"/></filter>
+</svg>
+<div id="stage">
+  <div class="fc-fill" id="as-clip"><canvas id="as-cv" width="1920" height="1080"></canvas></div>
+  <div class="fc-fill" id="as-front">
+    <div id="as-scrim"></div>
+    <div id="as-glow"></div>
+    <div id="as-label">
+      <div class="as-ai" id="as-ai"><span class="fc-blue">AI</span><span class="as-sw" id="as-sw">AI</span></div>
+      <div class="as-in" id="as-in">in Android Studio</div>
+    </div>
+  </div>
+  <div class="fc-vig"></div>
+</div>
+<script>
+(() => {
+  const DUR = 4.90, FPS = 30;
+  const PT = [0.00, 2.42, 4.14];   // local point times (raw 50.30, 52.72, 54.44); each lands at PT - 0.2
+  const RD = PT.map(p => p - 0.2);
+  const SEQ = '../../assets/594987bdfaa8';
+  const $ = id => document.getElementById(id);
+  const stage = $('stage');
+  const clamp = x => Math.min(1, Math.max(0, x));
+  const outC = x => 1 - Math.pow(1 - clamp(x), 3);
+  const inOut = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+
+  // the official clip, frames baked with the camera (bake_full_clips.py), drawn on a canvas
+  function seqPlayer(cv, base, last) {
+    const ctx = cv.getContext('2d'), cache = new Map();
+    let shown = -1, want = -1;
+    const load = i => {
+      if (!cache.has(i)) {
+        const im = new Image(); im.src = `${base}/${String(i).padStart(4, '0')}.jpg`;
+        cache.set(i, im.decode().then(() => im, () => null));
+        while (cache.size > 6) cache.delete(cache.keys().next().value);
+      }
+      return cache.get(i);
+    };
+    return (t) => {
+      const i = Math.max(0, Math.min(last, Math.round(t * FPS)));
+      want = i;
+      const p = load(i); load(Math.min(last, i + 1));
+      if (i === shown) return Promise.resolve();
+      return p.then(im => { if (im && want === i) { ctx.drawImage(im, 0, 0, cv.width, cv.height); shown = i; } });
+    };
+  }
+  const clip = seqPlayer($('as-cv'), SEQ, 146);
+
+  // the line lands with point 2 ("AI"), rising in with a fade + vertical smear, then a light sweep
+  function rise(el, t, t0, t1, dist) {
+    const u = (t - t0) / (t1 - t0), k = outC(u), kp = outC(u - 1 / FPS / (t1 - t0));
+    el.style.opacity = outC(u * 1.6).toFixed(3);
+    el.style.transform = `translateY(${(dist * (1 - k)).toFixed(2)}px)`;
+    return Math.abs(k - kp) * dist;
+  }
+  function draw(t) {
+    const v = Math.max(rise($('as-ai'), t, RD[1] - 0.57, RD[1] - 0.05, 30), rise($('as-in'), t, RD[1] - 0.49, RD[1], 26));
+    const sm = Math.min(5, v / 4);
+    $('as-sm').firstElementChild.setAttribute('stdDeviation', `0 ${sm.toFixed(2)}`);
+    $('as-label').style.filter = sm > 0.05 ? 'url(#as-sm)' : 'none';
+    const s = outC((t - (RD[1] - 0.60)) / 0.60);
+    $('as-scrim').style.opacity = s.toFixed(3);
+    $('as-glow').style.opacity = s.toFixed(3);
+    $('as-sw').style.backgroundPosition = `${(100 - 100 * inOut((t - (RD[1] - 0.10)) / 0.75)).toFixed(1)}% 0`;
+    // front layer drifts a little against the clip's own camera (parallax), never freezes
+    $('as-front').style.transform = `translate(${(-10 * inOut(t / DUR)).toFixed(2)}px,${(-4 * inOut(t / DUR)).toFixed(2)}px)`;
+    return clip(t);
+  }
+
+  const fit = () => { stage.style.transform = `scale(${innerWidth / 1920})`; };
+  fit(); addEventListener('resize', fit);
+  let driven = false;
+  window.setTime = t => { driven = true; return draw(t); };
+  window.renderReady = Promise.all([document.fonts.load("800 156px 'Inter Tight'"),
+    document.fonts.load("700 58px 'Inter Tight'"), document.fonts.ready]).catch(() => null).then(() => draw(0)).then(() => {
+    if (!navigator.webdriver) {
+      const t0 = performance.now();
+      const loop = () => { if (driven) return; draw(((performance.now() - t0) / 1000) % (DUR + 0.8)); requestAnimationFrame(loop); };
+      requestAnimationFrame(loop);
+    }
+  });
+})();
+</script>
+</body></html>
