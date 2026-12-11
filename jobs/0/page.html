@@ -1,0 +1,361 @@
+<!doctype html><html><head><base href="file:///E:/AI-Video-Editor/work/how-start-coding/graphics_src/transitions/type-window-chapter/"><meta charset="utf-8">
+<meta name="layout" content="overlay">
+<!-- type-window-chapter (10 Dec 2026): a titanium seed line opens into an obsidian aperture that covers the frame; the
+     chapter title locks in big titanium type between thin outline echo rows; then the letters burn through into windows
+     onto the next shot and the camera flies through one letter (radial zoom blur). Alpha overlay, dur 2.5, cut 0.5.
+     Text: TAG (eyebrow, digits in the accent), TITLE (auto-fit, Inter Tight 800), SUB.
+     Vars (transitions.json "vars"): BASE, METAL, METAL_DARK, EYEBROW, MUTED, TEXT, ACCENT (unset var -> default). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@800&family=Inter:wght@500;600&display=block">
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+  .tw-src { display: none; }
+  #tw-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
+  .tw-ti { font-family: "Inter Tight", Inter, sans-serif; font-weight: 800; }
+  .tw-ey { font-family: Inter, sans-serif; font-weight: 600; font-size: 30px; }
+  .tw-sb { font-family: Inter, sans-serif; font-weight: 500; }
+</style></head><body>
+<div class="tw-src" id="tw-tagsrc">TIP 02</div>
+<div class="tw-src" id="tw-titlesrc">DO INTERNSHIPS</div>
+<div class="tw-src" id="tw-subsrc">As many as you can</div>
+<svg id="tw-svg" xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs>
+  <linearGradient id="tw-g-ti" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">
+    <stop id="tw-s0" offset="0"/><stop id="tw-s1" offset=".52"/><stop id="tw-s2" offset="1"/>
+  </linearGradient>
+  <linearGradient id="tw-g-sw" gradientUnits="userSpaceOnUse" x1="-140" y1="0" x2="140" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/>
+    <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="tw-g-bf" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="150" y2="0">
+    <stop class="tw-acc" offset="0" stop-opacity=".35"/><stop class="tw-acc" offset="1" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="tw-g-burn" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/>
+  </linearGradient>
+  <linearGradient id="tw-g-sat" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1920" y2="1080">
+    <stop id="tw-sat0" offset="0"/><stop id="tw-sat1" offset=".46"/><stop id="tw-sat2" offset=".82"/>
+  </linearGradient>
+  <radialGradient id="tw-g-glow">
+    <stop class="tw-acc" offset="0" stop-opacity=".13"/><stop id="tw-glowmid" offset=".55" stop-opacity=".035"/>
+    <stop class="tw-acc" offset="1" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="tw-g-floor"><stop class="tw-met" offset="0" stop-opacity=".075"/><stop class="tw-met" offset="1" stop-opacity="0"/></radialGradient>
+  <radialGradient id="tw-g-glare">
+    <stop class="tw-acc" offset="0" stop-opacity=".30"/><stop class="tw-acc" offset=".5" stop-opacity=".10"/>
+    <stop class="tw-acc" offset="1" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="tw-g-glarec"><stop class="tw-acc" offset="0" stop-opacity=".35"/><stop class="tw-acc" offset="1" stop-opacity="0"/></radialGradient>
+  <linearGradient id="tw-g-glint" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#F2F3F5" stop-opacity="0"/><stop offset=".5" stop-color="#F2F3F5"/>
+    <stop offset="1" stop-color="#F2F3F5" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="tw-g-shT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient>
+  <linearGradient id="tw-g-shB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+  <pattern id="tw-brush" patternUnits="userSpaceOnUse" width="480" height="140"></pattern>
+  <filter id="tw-fx" filterUnits="userSpaceOnUse" x="-700" y="-60" width="3320" height="1200" color-interpolation-filters="sRGB">
+    <feGaussianBlur id="tw-fxb" stdDeviation="0 0"/></filter>
+  <filter id="tw-fy" filterUnits="userSpaceOnUse" x="-260" y="-120" width="2440" height="1320" color-interpolation-filters="sRGB">
+    <feGaussianBlur id="tw-fyb" stdDeviation="0 0"/></filter>
+  <text id="tw-tt" class="tw-ti" x="960" text-anchor="middle"></text>
+  <mask id="tw-mask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="-100" y="-100" width="2120" height="1280">
+    <g id="tw-mz">
+      <rect id="tw-ap" fill="#fff"/>
+      <g id="tw-mpush"><use id="tw-hole0" href="#tw-tt" fill="url(#tw-g-burn)"/></g>
+    </g>
+    <g id="tw-blurs"></g>
+  </mask>
+</defs>
+
+<text id="tw-meas" class="tw-ti" x="960" y="540" text-anchor="middle" opacity="0"></text>
+
+<g id="tw-cover" mask="url(#tw-mask)">
+  <g id="tw-cz">
+    <rect id="tw-base" x="-300" y="-300" width="2520" height="1680"/>
+    <g id="tw-back">
+      <rect x="-300" y="-300" width="2520" height="1680" fill="url(#tw-g-sat)"/>
+      <ellipse id="tw-glow" fill="url(#tw-g-glow)"/>
+      <ellipse id="tw-floor" fill="url(#tw-g-floor)"/>
+      <g id="tw-echo">
+        <g id="tw-echoU"><text id="tw-echoUt" class="tw-ti" x="960" text-anchor="middle" fill="none" stroke-width="1.5" stroke-opacity=".42"></text></g>
+        <g id="tw-echoD"><text id="tw-echoDt" class="tw-ti" x="960" text-anchor="middle" fill="none" stroke-width="1.5" stroke-opacity=".42"></text></g>
+      </g>
+    </g>
+    <g id="tw-mid">
+      <g id="tw-eyeg"><rect id="tw-dash" width="34" height="3"/><text id="tw-eye" class="tw-ey"></text></g>
+      <g id="tw-titleg">
+        <use href="#tw-tt" fill="url(#tw-g-ti)"/>
+        <use href="#tw-tt" fill="url(#tw-brush)"/>
+        <use id="tw-sweep" href="#tw-tt" fill="url(#tw-g-sw)"/>
+        <use id="tw-bfront" href="#tw-tt" fill="url(#tw-g-bf)"/>
+      </g>
+      <g id="tw-ruleg"><rect id="tw-rule" height="1.5"/><rect id="tw-rulec" height="2"/></g>
+      <text id="tw-sub" class="tw-sb" x="960" text-anchor="middle"></text>
+    </g>
+    <g id="tw-front"><path id="tw-ticks" fill="none" stroke-width="2" stroke-linecap="square"/></g>
+  </g>
+</g>
+
+<g id="tw-edges">
+  <rect id="tw-shT" fill="url(#tw-g-shT)"/><rect id="tw-shB" fill="url(#tw-g-shB)"/>
+  <g id="tw-edl"><rect id="tw-edT" height="2"/><rect id="tw-edB" height="2"/></g>
+  <rect id="tw-glT" width="120" height="2" fill="url(#tw-g-glint)"/><rect id="tw-glB" width="120" height="2" fill="url(#tw-g-glint)"/>
+  <ellipse id="tw-glare" cx="960" cy="540" fill="url(#tw-g-glare)"/><ellipse id="tw-glarec" cx="960" cy="540" fill="url(#tw-g-glarec)"/>
+</g>
+</svg>
+<script>
+const V = (raw, def) => (raw.includes('{' + '{') ? def : raw.trim());       // unset var -> default
+const BASE = V('#050506', '#050506'), METAL = V('#BFC3C9', '#BFC3C9'), METAL_DARK = V('#6E7279', '#6E7279');
+const EYEBROW = V('#A1A1A6', '#A1A1A6'), MUTED = V('#8E8E93', '#8E8E93'), TEXT = V('#F5F5F7', '#F5F5F7');
+const ACCENT = V('#4EA8FF', METAL);
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const txt = id => $(id).textContent.replace(/\s+/g, ' ').trim();
+const TAG = txt('tw-tagsrc'), TITLE = txt('tw-titlesrc') || 'CHAPTER', SUB = txt('tw-subsrc');
+const set = (el, o) => { for (const k in o) el.setAttribute(k, o[k]); return el; };
+const mk = (tag, o) => set(document.createElementNS(NS, tag), o || {});
+const hex = c => { c = c.replace('#', ''); if (c.length === 3) c = c.split('').map(x => x + x).join('');
+  const n = parseInt(c, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const mix = (a, b, f) => { const A = hex(a), B = hex(b);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * f).toString(16).padStart(2, '0')).join(''); };
+const cl = x => (x < 0 ? 0 : x > 1 ? 1 : x);
+const seg = (t, a, b) => cl((t - a) / (b - a));
+const bez = (x1, y1, x2, y2) => {
+  const B = (a, b, u) => 3 * (1 - u) * (1 - u) * u * a + 3 * (1 - u) * u * u * b + u * u * u;
+  return x => { if (x <= 0) return 0; if (x >= 1) return 1;
+    let lo = 0, hi = 1, u = x;
+    for (let i = 0; i < 28; i++) { u = (lo + hi) / 2; if (B(x1, x2, u) < x) lo = u; else hi = u; }
+    return B(y1, y2, u); };
+};
+const IO = bez(.65, 0, .35, 1), OUT = bez(.2, .8, .2, 1);              // moves / arrivals (STYLE 8)
+const tf = s => `translate(960 540) scale(${s.toFixed(5)}) translate(-960 -540)`;
+const F = 1 / 30;                                                      // one frame (smear = half a frame of travel)
+
+// ---- timing (seconds from card start; cut = 0.5)
+const T_OPEN = [0.06, 0.46], T_LOCK = 0.66, T_SWEEP = [0.70, 1.30], T_PUSH = [0.30, 1.84];
+const T_BURN = [1.62, 1.92], T_FADE = [1.66, 1.90], T_ZOOM = [1.84, 2.44], T_GONE = [2.10, 2.24];   // 11 Dec: was [2.36,2.44]; after ~2.24 s the huge zoom stops drawing the letter hole -> cover flashed back 1-6 frames
+const NB = 10, SHUT = 0.014;                                           // zoom-blur samples, shutter (s)
+
+let L = null;                                                          // layout, filled by setup()
+
+function setup() {
+  document.querySelectorAll('.tw-acc').forEach(s => s.setAttribute('stop-color', ACCENT));
+  document.querySelectorAll('.tw-met').forEach(s => s.setAttribute('stop-color', METAL));
+  set($('tw-s0'), { 'stop-color': TEXT }); set($('tw-s1'), { 'stop-color': mix(TEXT, METAL, .45) });
+  set($('tw-s2'), { 'stop-color': mix(METAL, METAL_DARK, .35) });
+  set($('tw-sat0'), { 'stop-color': BASE }); set($('tw-sat1'), { 'stop-color': mix(BASE, METAL, .035) });
+  set($('tw-sat2'), { 'stop-color': BASE });
+  set($('tw-glowmid'), { 'stop-color': METAL });
+  $('tw-base').setAttribute('fill', BASE);
+  ['tw-edT', 'tw-edB'].forEach(id => $(id).setAttribute('fill', mix(METAL, METAL_DARK, .3)));   // ~#A9AEB6, luma < 190
+  $('tw-dash').setAttribute('fill', ACCENT); $('tw-rulec').setAttribute('fill', ACCENT);
+  set($('tw-rule'), { fill: METAL_DARK, 'fill-opacity': .9 });
+  set($('tw-ticks'), { stroke: METAL_DARK, 'stroke-opacity': .9 });
+  ['tw-echoUt', 'tw-echoDt'].forEach(id => $(id).setAttribute('stroke', METAL));
+
+  // brushed streaks (seeded, wraps around the tile)
+  const pat = $('tw-brush'); let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 48; i++) {
+    const y = Math.floor(rnd() * 140), x = Math.floor(rnd() * 480), w = 60 + rnd() * 300, lt = rnd() < .4;
+    const o = { y, width: w.toFixed(0), height: 1, fill: lt ? '#ffffff' : '#000000',
+      'fill-opacity': (lt ? .05 + rnd() * .05 : .08 + rnd() * .1).toFixed(3) };
+    pat.appendChild(mk('rect', { ...o, x }));
+    if (x + w > 480) pat.appendChild(mk('rect', { ...o, x: x - 480 }));
+  }
+
+  // title: fit to ~1560 px, 64-124 px
+  const meas = $('tw-meas'); meas.textContent = TITLE;
+  meas.setAttribute('font-size', 100); meas.style.letterSpacing = '-1px';
+  const w100 = meas.getComputedTextLength() || 1000;
+  const FS = Math.max(64, Math.min(124, 1560 / w100 * 100)), LS = -0.01 * FS;
+  meas.setAttribute('font-size', FS.toFixed(2)); meas.style.letterSpacing = LS.toFixed(2) + 'px';
+  const CAP = 0.727 * FS, CYc = 516, YB = CYc + CAP / 2, CAPT = YB - CAP;
+  set(meas, { y: YB.toFixed(2) });
+  const bb = meas.getBBox(), TL = bb.x, TW = bb.width;
+  const tt = $('tw-tt'); tt.textContent = TITLE;
+  set(tt, { 'font-size': FS.toFixed(2), y: YB.toFixed(2) }); tt.style.letterSpacing = LS.toFixed(2) + 'px';
+  set($('tw-g-ti'), { y1: (CAPT - 4).toFixed(1), y2: (YB + 6).toFixed(1) });
+
+  // eyebrow (digits in the accent), rule, sub
+  const YE = CAPT - 56, YR = YB + 48, YS = YR + 64;
+  const eye = $('tw-eye'); set(eye, { y: YE.toFixed(2), fill: EYEBROW });
+  TAG.split(/(\d+)/).forEach(p => { if (!p) return; const ts = mk('tspan'); ts.textContent = p;
+    if (/^\d+$/.test(p)) ts.setAttribute('fill', ACCENT); eye.appendChild(ts); });
+  set($('tw-dash'), { y: (YE - 0.727 * 15 - 1.5).toFixed(2) });
+  set($('tw-rule'), { y: (YR - 0.75).toFixed(2) }); set($('tw-rulec'), { y: (YR - 1).toFixed(2) });
+  const sub = $('tw-sub'); sub.textContent = SUB; let sfs = 44; sub.setAttribute('font-size', sfs);
+  const sw0 = sub.getComputedTextLength(); if (sw0 > 1500) { sfs = Math.max(32, sfs * 1500 / sw0); sub.setAttribute('font-size', sfs.toFixed(1)); }
+  set(sub, { y: YS.toFixed(2), fill: MUTED });
+  const RW = Math.min(900, 0.62 * TW);
+
+  // outline echo rows (title x3), above the eyebrow and under the sub
+  const EFS = 2.1 * FS, ECAP = 0.727 * EFS, YEU = YE - 22 - 70, YED = YS + 10 + 80 + ECAP;
+  const etxt = [TITLE, TITLE, TITLE].join('  ');
+  [['tw-echoUt', YEU], ['tw-echoDt', YED]].forEach(([id, y]) => { const e = $(id); e.textContent = etxt;
+    set(e, { 'font-size': EFS.toFixed(1), y: y.toFixed(1) }); e.style.letterSpacing = (-0.01 * EFS).toFixed(2) + 'px'; });
+  set($('tw-glow'), { cx: 960, cy: CYc + 10, rx: 900, ry: 360 });
+  set($('tw-floor'), { cx: 960, cy: YS + 150, rx: 820, ry: 120 });
+
+  // zoom target: the thickest stroke near the centre (distance transform of the title drawn on a canvas)
+  const H = Math.ceil(FS * 1.5), Y0 = Math.round(FS * 1.12), W = 1920;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const cx = cv.getContext('2d', { willReadFrequently: true });
+  cx.font = `800 ${FS.toFixed(2)}px "Inter Tight"`; cx.letterSpacing = LS.toFixed(2) + 'px';
+  cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.fillStyle = '#fff'; cx.fillText(TITLE, 960, Y0);
+  const dx = TL - (960 - cx.measureText(TITLE).width / 2);
+  const a = cx.getImageData(0, 0, W, H).data, D = new Float32Array(W * H), R2 = Math.SQRT2;
+  for (let i = 0; i < W * H; i++) D[i] = a[i * 4 + 3] >= 128 ? 1e9 : 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; let v = D[i]; if (!v) continue;
+    v = Math.min(v, x > 0 ? D[i - 1] + 1 : 1);
+    if (y > 0) { v = Math.min(v, D[i - W] + 1); if (x > 0) v = Math.min(v, D[i - W - 1] + R2);
+      if (x < W - 1) v = Math.min(v, D[i - W + 1] + R2); } else v = Math.min(v, 1);
+    D[i] = v; }
+  for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) { const i = y * W + x; let v = D[i]; if (!v) continue;
+    v = Math.min(v, x < W - 1 ? D[i + 1] + 1 : 1);
+    if (y < H - 1) { v = Math.min(v, D[i + W] + 1); if (x < W - 1) v = Math.min(v, D[i + W + 1] + R2);
+      if (x > 0) v = Math.min(v, D[i + W - 1] + R2); } else v = Math.min(v, 1);
+    D[i] = v; }
+  // fly into a straight-stem letter near the centre (no counters next to it, so nothing dark crosses the next shot)
+  const PREF = { I: 1, L: .95, T: .9, H: .85, E: .8, F: .8, K: .7, N: .7, M: .7 };
+  let gx0 = -1e9, gx1 = 1e9, gbest = -1;
+  for (let i = 0; i < TITLE.length; i++) { const ch = TITLE[i].toUpperCase(); if (!(ch in PREF)) continue;
+    const ex = meas.getExtentOfChar(i), sc = PREF[ch] * (1 - 0.6 * Math.min(1, Math.abs(ex.x + ex.width / 2 - 960) / 700));
+    if (sc > gbest) { gbest = sc; gx0 = ex.x - dx; gx1 = ex.x + ex.width - dx; } }
+  const CYv = Y0 - CAP / 2;
+  let best = -1e9, bx = 960, by = CYv, bd = FS * 0.09;
+  for (let i = 0; i < W * H; i++) { const d = D[i]; if (d < 2) continue; const x = i % W; if (x < gx0 || x > gx1) continue;
+    const y = (i / W) | 0, sc = d * (1 - 0.6 * Math.min(1, Math.abs(x - 960) / 700)) - 0.002 * Math.abs(y - CYv);
+    if (sc > best) { best = sc; bx = x; by = y; bd = d; } }
+  const P0x = bx + dx, P0y = YB - (Y0 - by), SM = 1.012;              // P0 in title space; SM = push at the zoom
+  const PZx = 960 + SM * (P0x - 960), PZy = 540 + SM * (P0y - 540);
+  const RMAX = Math.max(...[[0, 0], [1920, 0], [0, 1080], [1920, 1080]].map(([X, Y]) => Math.hypot(X - PZx, Y - PZy)));
+  const LOGS = Math.log(1.6 * RMAX / (Math.max(3, bd - 1) * SM));    // zoom about the letter until its stroke covers the frame
+
+  // zoom-blur samples in the mask: current (largest) painted first, earliest last and black (nested windows)
+  const blurs = $('tw-blurs'), BLG = [];
+  for (let i = 0; i < NB; i++) { const g = mk('g'), gp = mk('g', { transform: tf(SM) });
+    gp.appendChild(mk('use', { href: '#tw-tt', fill: '#000', 'fill-opacity': (1 / (NB - i)).toFixed(4) }));
+    g.appendChild(gp); blurs.appendChild(g); BLG.push(g); }
+
+  L = { FS, LS, TL, TW, YB, CYc, YE, RW, PZx, PZy, LOGS, BLG, ticksM: 66, ticksA: 34 };
+  window.__tw = { FS: +FS.toFixed(1), TW: Math.round(TW), P0: [Math.round(P0x), Math.round(P0y)], d: bd, s_end: Math.exp(LOGS).toFixed(1) };
+}
+
+function ticks(o) {
+  const m = L.ticksM - o, a = L.ticksA, R = 1920 - m, B = 1080 - m;
+  return `M${m} ${m + a}V${m}H${m + a}M${R - a} ${m}H${R}V${m + a}M${R} ${B - a}V${B}H${R - a}M${m + a} ${B}H${m}V${B - a}`;
+}
+
+function zoomAt(t) {
+  const s = Math.exp(L.LOGS * IO(seg(t, T_ZOOM[0], T_ZOOM[1])));       // log-scale ease: steady fly-in, no pan (pure radial blur)
+  return [s, `translate(${L.PZx.toFixed(3)} ${L.PZy.toFixed(3)}) scale(${s.toFixed(5)}) translate(${(-L.PZx).toFixed(3)} ${(-L.PZy).toFixed(3)})`];
+}
+
+function frame(t) {
+  const svg = $('tw-svg');
+  if (t >= T_GONE[1]) { svg.style.visibility = 'hidden'; return; }
+  svg.style.visibility = 'visible';
+
+  // seed line -> aperture (the panel shows only between the two edges)
+  const w = 691 + 1709 * OUT(seg(t, 0, 0.16)), xL = 960 - w / 2;
+  const hAt = tt => 2 + 1180 * IO(seg(tt, T_OPEN[0], T_OPEN[1]));
+  const h = hAt(t), yT = 540 - h / 2, yBt = 540 + h / 2;
+  set($('tw-ap'), { x: xL.toFixed(2), y: yT.toFixed(2), width: w.toFixed(2), height: h.toFixed(2) });
+  const edges = $('tw-edges');
+  if (t < T_OPEN[1]) {
+    edges.style.display = '';
+    set($('tw-edT'), { x: xL.toFixed(2), y: (yT - 1).toFixed(2), width: w.toFixed(2) });
+    set($('tw-edB'), { x: xL.toFixed(2), y: (yBt - 1).toFixed(2), width: w.toFixed(2) });
+    const sm = Math.min(5, Math.abs(h - hAt(t - F)) / 4) / 2;          // vertical smear <= 5 px
+    if (sm > 0.05) { $('tw-fyb').setAttribute('stdDeviation', `0 ${sm.toFixed(2)}`); $('tw-edl').setAttribute('filter', 'url(#tw-fy)'); }
+    else $('tw-edl').removeAttribute('filter');
+    const so = seg(t, T_OPEN[0], 0.16);
+    set($('tw-shT'), { x: xL.toFixed(2), y: (yT - 70).toFixed(2), width: w.toFixed(2), height: 70, opacity: so.toFixed(3) });
+    set($('tw-shB'), { x: xL.toFixed(2), y: yBt.toFixed(2), width: w.toFixed(2), height: 70, opacity: so.toFixed(3) });
+    const gx = 1100 * OUT(seg(t, 0, 0.26)), go = 1 - seg(t, 0.14, 0.26);
+    set($('tw-glT'), { x: (960 - gx - 60).toFixed(2), y: (yT - 1).toFixed(2), opacity: go.toFixed(3) });
+    set($('tw-glB'), { x: (960 + gx - 60).toFixed(2), y: (yBt - 1).toFixed(2), opacity: go.toFixed(3) });
+    const ga = (0.6 + 0.4 * seg(t, 0, 0.04)) * (1 - seg(t, 0.08, 0.20));
+    set($('tw-glare'), { rx: (0.34 * w).toFixed(1), ry: 16, opacity: ga.toFixed(3) });
+    set($('tw-glarec'), { rx: (0.11 * w).toFixed(1), ry: 4, opacity: ga.toFixed(3) });
+  } else edges.style.display = 'none';
+
+  // layers: settle as it opens, slow push-in with parallax (back 0.5%, title 1.2%, ticks 1.8%)
+  const settle = 0.985 + 0.015 * OUT(seg(t, T_OPEN[0], 0.62)), pp = IO(seg(t, T_PUSH[0], T_PUSH[1]));
+  const smid = settle * (1 + 0.012 * pp);
+  $('tw-back').setAttribute('transform', tf(settle * (1 + 0.005 * pp)));
+  $('tw-mid').setAttribute('transform', tf(smid));
+  $('tw-mpush').setAttribute('transform', tf(smid));
+  $('tw-front').setAttribute('transform', tf(settle * (1 + 0.018 * pp)));
+
+  // title tracking tightens and locks
+  $('tw-tt').style.letterSpacing = ((-0.01 + 0.07 * (1 - OUT(seg(t, T_OPEN[0], T_LOCK)))) * L.FS).toFixed(2) + 'px';
+
+  const away = IO(seg(t, T_FADE[0], T_FADE[1]));                       // supporting text leaves before the fly-through
+  // eyebrow
+  const eye = $('tw-eye'), els = (0.62 - 0.30 * OUT(seg(t, 0.30, 0.62))) * 30;
+  eye.style.letterSpacing = els.toFixed(2) + 'px';
+  const ew = eye.getComputedTextLength() - els, x0 = 960 - (52 + ew) / 2;
+  $('tw-dash').setAttribute('x', x0.toFixed(2)); eye.setAttribute('x', (x0 + 52).toFixed(2));
+  set($('tw-eyeg'), { transform: `translate(0 ${(-10 * away).toFixed(2)})`, opacity: (OUT(seg(t, 0.30, 0.56)) * (1 - away)).toFixed(3) });
+  // rule
+  const rw = L.RW * OUT(seg(t, 0.36, 0.70)), rc = Math.min(rw, 64);
+  set($('tw-rule'), { x: (960 - rw / 2).toFixed(2), width: rw.toFixed(2) });
+  set($('tw-rulec'), { x: (960 - rc / 2).toFixed(2), width: rc.toFixed(2) });
+  $('tw-ruleg').setAttribute('opacity', (1 - away).toFixed(3));
+  // sub
+  set($('tw-sub'), { transform: `translate(0 ${(16 * (1 - OUT(seg(t, 0.40, 0.70))) + 10 * away).toFixed(2)})`,
+    opacity: (OUT(seg(t, 0.40, 0.66)) * (1 - away)).toFixed(3) });
+  // corner ticks clamp in
+  set($('tw-ticks'), { d: ticks(14 * (1 - OUT(seg(t, 0.40, T_LOCK)))), opacity: (1 - away).toFixed(3) });
+
+  // zoom through one letter (cover and mask share the transform)
+  const [s, zt] = zoomAt(t);
+  $('tw-cz').setAttribute('transform', zt); $('tw-mz').setAttribute('transform', zt);
+
+  // outline echo rows slide in from opposite sides, then drift (smear <= 5 px)
+  const ex = tt => 300 * (1 - OUT(seg(tt, 0.36, T_LOCK))) - 26 * (tt - T_LOCK);
+  const e = ex(t), esm = Math.min(5, Math.abs(e - ex(t - F)) / 2) / 2;
+  set($('tw-echoU'), { transform: `translate(${e.toFixed(2)} 0)` }); set($('tw-echoD'), { transform: `translate(${(-e).toFixed(2)} 0)` });
+  if (esm > 0.3) { $('tw-fxb').setAttribute('stdDeviation', `${esm.toFixed(2)} 0`);
+    ['tw-echoU', 'tw-echoD'].forEach(id => $(id).setAttribute('filter', 'url(#tw-fx)')); }
+  else ['tw-echoU', 'tw-echoD'].forEach(id => $(id).removeAttribute('filter'));
+  $('tw-echo').setAttribute('opacity', (OUT(seg(t, 0.36, 0.60)) * (1 - cl((s - 1) / 1.2))).toFixed(3));
+
+  // one light sweep across the metal title
+  const sw = seg(t, T_SWEEP[0], T_SWEEP[1]), swOn = sw > 0 && sw < 1;
+  $('tw-sweep').style.display = swOn ? '' : 'none';
+  if (swOn) $('tw-g-sw').setAttribute('gradientTransform',
+    `translate(${(L.TL - 220 + (L.TW + 440) * IO(sw)).toFixed(1)} ${L.CYc}) skewX(-20)`);
+
+  // burn-through: left to right the letters become windows onto the next shot
+  const burning = t >= T_BURN[0] - 0.02 && t < T_BURN[1];
+  $('tw-hole0').style.display = burning ? '' : 'none';
+  $('tw-bfront').style.display = burning ? '' : 'none';
+  if (burning) {
+    const fx = L.TL - 80 + (L.TW + 160) * IO(seg(t, T_BURN[0], T_BURN[1]));
+    set($('tw-g-burn'), { x1: (fx - 90).toFixed(1), x2: fx.toFixed(1) });
+    set($('tw-g-bf'), { x1: (fx - 45).toFixed(1), x2: (fx + 110).toFixed(1) });
+  }
+  const blurOn = t >= T_BURN[1];
+  $('tw-titleg').style.display = blurOn ? 'none' : '';                     // letters are windows now: no metal fill in the blur rings
+  $('tw-blurs').style.display = blurOn ? '' : 'none';
+  if (blurOn) L.BLG.forEach((g, i) => g.setAttribute('transform', zoomAt(t - SHUT * i / (NB - 1))[1]));
+
+  $('tw-cover').setAttribute('opacity', (1 - seg(t, T_GONE[0], T_GONE[1])).toFixed(3));
+}
+
+let READY = false;
+window.setTime = t => { if (READY) frame(t); };
+window.renderReady = (async () => {
+  try {
+    await Promise.all(['800 124px "Inter Tight"', '600 30px Inter', '500 40px Inter']
+      .map(f => document.fonts.load(f, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ abc 0123456789?')));
+    await document.fonts.ready;
+  } catch (e) { /* fall back to the system font */ }
+  setup();
+  READY = true;
+  frame(0);
+})();
+</script>
+</body></html>
