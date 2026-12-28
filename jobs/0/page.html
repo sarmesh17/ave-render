@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>India runs on Android</title><meta name="layout" content="full">
+<link rel="stylesheet" href="../../assets/92f540f98135.css">
+<style>
+@font-face { font-family: "Inter Tight"; src: url(../../assets/e1a3bd3254f9.ttf); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0F1013; }
+body { font-family: "Inter Tight"; color: #0F1013; }
+#stage { position: absolute; inset: 0; overflow: hidden; background: #fff; }
+#lens { position: absolute; inset: -100px; overflow: hidden; }
+#world { position: absolute; left: 0; top: 0; width: 2560px; height: 2200px; }
+#world img { position: absolute; left: 0; top: 0; width: 2560px; display: block; }
+#pbar { position: absolute; left: 146.4px; top: 456px; height: 4.8px; width: 312px; background: #3DDC84; transform-origin: 0 50%; }
+#rest, #green { position: absolute; left: 0; top: 0; overflow: hidden; }
+#rest { background: #0F1013; }
+#green { background: #3DDC84; }
+#in { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.w { position: absolute; white-space: nowrap; line-height: 1; }
+#num { left: 0; top: 0; font-weight: 800; font-size: 322px; letter-spacing: -.05em; transform-origin: 0 0; font-variant-numeric: tabular-nums; }
+#cap { left: 96px; top: 92px; font-size: 50px; font-weight: 600; letter-spacing: -.02em; }
+#and, #pho { top: 846px; font-size: 158px; font-weight: 800; letter-spacing: -.045em; }
+#phone { position: absolute; left: 1282px; top: 112px; width: 461px; height: 968px; transform-origin: 50% 0; }
+#phone img { position: absolute; inset: 0; width: 461px; height: 968px; }
+#scr { position: absolute; left: 24px; top: 22px; width: 410px; height: 923px; border-radius: 55px; overflow: hidden; }
+#scr .hole { position: absolute; left: 191.5px; top: 25px; width: 30px; height: 30px; border-radius: 50%; background: #000; }
+#app { position: absolute; left: 0; top: 19px; }
+#ios { position: absolute; left: 0; bottom: 92px; width: 100.8px; text-align: center; color: #F3F4F6; font-weight: 700; font-size: 38px; line-height: 1.16; letter-spacing: -.03em; }
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="mb" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feGaussianBlur id="mbg" stdDeviation="0 0" edgeMode="duplicate"/></filter></svg>
+<div id="stage">
+  <div id="lens"><div id="world"><img src="../../assets/50af7d877b32.jpg"><img src="../../assets/bf71b12d5064.jpg"><div id="pbar"></div></div></div>
+  <div id="rest"><div id="ios">iOS<br>5.2%</div></div>
+  <div id="green"><div id="in">
+    <div class="w" id="cap">India, November 2026</div>
+    <div class="w" id="num">94.75%</div>
+    <div class="w" id="and">Android</div><div class="w" id="pho">phones</div>
+    <div id="phone"><img src="../../assets/b36b9a2c428d.webp"><div id="scr"><div id="app"></div><i class="hole"></i></div></div>
+  </div></div>
+</div>
+<script src="../../assets/a2111c8dc08e.js"></script>
+<script src="../../assets/b62beabe9919.js"></script>
+<script>
+const { prog, lerp, clamp01, ease } = FX, $ = id => document.getElementById(id);
+const SHARE = .9475, FPS = 30;
+// 1-2 the real page. World = page px at 2560 wide
+const cam = FX.camera('#world', [
+  { t: 0, x: 1280, y: 694, z: .79 },
+  { t: .5, x: 1262, y: 505, z: 1.76 },
+  { t: 1.14, x: 1262, y: 502, z: 1.83 },
+  { t: 1.72, x: 372, y: 424, z: 3.42 },
+  { t: 3.0, x: 366, y: 426, z: 3.72 }], { start: 'run', end: 'run', cx: 1060, cy: 640 });
+const mark = FX.marker('#world', { x: 1398, y: 513, w: 359, h: 36 }, { at: .46, dur: .42, color: '#3DDC84', dark: true, seed: 4 });
+const blur = t => { const a = cam.at(t - .5 / FPS), b = cam.at(t + .5 / FPS), z = cam.at(t).z;
+  const sx = Math.min(26, Math.abs(b.x - a.x) * z * .2), sy = Math.min(26, Math.abs(b.y - a.y) * z * .2 + Math.abs(Math.log(b.z / a.z)) * 60);
+  const on = t > .04 && sx + sy > 1.2; $('mbg').setAttribute('stdDeviation', sx.toFixed(2) + ' ' + sy.toFixed(2)); $('lens').style.filter = on ? 'url(#mb)' : ''; };
+
+// 3 the page's own bar grows to the frame, always cut at 94.75 %
+const T0 = 2.44, T1 = 2.98, BAR = { x: 146.4, y: 456, w: 329.6, h: 4.8 };
+const box = t => { const c = cam.at(Math.min(t, T1)), p = prog(t, T0, T1 - T0, ease.inOut);
+  const x = 960 + (BAR.x - c.x) * c.z, y = 540 + (BAR.y - c.y) * c.z;
+  return { p, x: lerp(x, 0, p), y: lerp(y, 0, p), w: lerp(BAR.w * c.z, 1920, p), h: lerp(BAR.h * c.z, 1080, p), nx: 960 + (148 - c.x) * c.z, ny: 540 + (373 - c.y) * c.z, z: c.z }; };
+const FS = 322, NX = 82, NY = 488;
+const flood = t => {
+  const b = box(t), on = t >= T0, g = $('green').style, r = $('rest').style;
+  g.visibility = r.visibility = on ? 'visible' : 'hidden';
+  $('pbar').style.transform = `scaleX(${prog(t, 2.02, .4, ease.inOut)})`;
+  const cut = b.x + b.w * SHARE;
+  g.transform = `translate(${b.x}px,${b.y}px)`; g.width = cut - b.x + 'px'; g.height = b.h + 'px';
+  $('in').style.transform = `translate(${-b.x}px,${-b.y}px)`;
+  r.transform = `translate(${cut}px,${b.y}px)`; r.width = b.x + b.w - cut + 1 + 'px'; r.height = b.h + 'px';
+  // the number starts on the page's own number and grows with the bar
+  const s0 = 86 * b.z / FS, d = prog(t, T1, 5.2 - T1, ease.linear), s = lerp(s0, 1, b.p) * (1 + .018 * d);
+  $('num').style.transform = `translate(${lerp(b.nx, NX, b.p)}px,${lerp(b.ny, NY, b.p) - 5 * d}px) scale(${s})`;
+  $('ios').style.opacity = prog(t, 2.9, .2, ease.out);
+};
+const cap = FX.type('#cap', { at: 2.86, by: 'line', dur: .36, style: 'mask' });
+
+// 4 Android phones
+$('and').style.left = '88px';
+let ands, phos;
+const app = ExpenseApp.mount($('app'), { width: 410, radius: 0, hairline: false });
+$('scr').style.background = getComputedStyle(document.querySelector('.ea-root')).backgroundColor;
+const phone = t => {
+  const p = prog(t, 3.42, .62, ease.out), d = prog(t, 3.9, 1.3, ease.linear), e = $('phone').style;
+  e.visibility = p > 0 ? 'inherit' : 'hidden';
+  e.transform = `translateY(${lerp(1000, 0, p) - 16 * d}px) scale(${1.05 + .012 * d})`;
+  const q = prog(t, 4.4, .34, ease.inOut);
+  app.set({ screen: { from: 'list', to: 'chart', p: q }, chart: prog(t, 4.56, .5, ease.out) });
+};
+const ready = document.fonts.load('800 100px "Inter Tight"').then(() => document.fonts.ready).then(() => {
+  $('pho').style.left = 88 + $('and').offsetWidth + 34 + 'px';
+  ands = FX.type('#and', { at: 3.42, by: 'char', stagger: .02, dur: .34, style: 'mask' });
+  phos = FX.type('#pho', { at: 3.74, by: 'char', stagger: .02, dur: .32, style: 'mask' });
+});
+const grain = FX.grain('#stage', { amount: .02 });
+window.setTime = async t => { await ready; cam(t); mark(t); blur(t); flood(t); cap(t); ands(t); phos(t); phone(t); grain(t); };
+window.setTime(0);
+</script>
+</body></html>
