@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>real-kotlin-first</title>
+<style>
+@font-face{font-family:"Inter Tight";src:url("../../assets/e1a3bd3254f9.ttf");font-weight:100 900}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#0F1013}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#0F1013;font-family:"Inter Tight",sans-serif;color:#F3F4F6}
+#shell{position:absolute;left:-140px;top:-140px;width:2200px;height:1360px;overflow:hidden}
+#frame{position:absolute;left:140px;top:140px;width:1920px;height:1080px}
+#world{position:absolute;left:0;top:0;width:6187px;height:1600px}
+.pan{position:absolute;top:0;width:1920px;height:1080px;overflow:hidden}
+.pan img{position:absolute;display:block}
+#head{position:absolute;left:-46px;top:-1090px;font-weight:700;font-size:830px;line-height:1;letter-spacing:-.025em;white-space:nowrap}
+#head span{display:inline-block}
+#why,#q{color:#A98DFF}
+.lab{position:absolute;top:1150px;font-weight:700;font-size:310px;line-height:1.2;letter-spacing:-.02em;white-space:nowrap}
+#p2{left:2133px;background:#191D1E}
+#p3{left:4267px;background:#0F1013}
+#allk{position:absolute;left:112px;top:776px;font-weight:700;font-size:216px;line-height:1.1;letter-spacing:-.03em;white-space:nowrap}
+.job{position:absolute;left:560px;width:1360px;height:304px;background:#fff;overflow:hidden}
+.in{position:absolute;inset:0}
+.cut{position:absolute;left:0;width:1920px;overflow:hidden}
+.co{position:absolute;left:90px;font-weight:700;font-size:122px;line-height:304px;letter-spacing:-.02em}
+</style></head><body>
+<div id="stage"><div id="shell"><div id="frame"><div id="world">
+  <div id="head"><span id="why">Why&nbsp;</span><span id="kot">Kotlin</span><span id="q">?</span></div>
+  <div class="lab" id="l1" style="left:-10px">Google</div>
+  <div class="lab" id="l2" style="left:2123px">Compose</div>
+  <div class="lab" id="l3" style="left:4257px">Jobs</div>
+
+  <div class="pan" id="p1" style="left:0;background:#fff"><div id="page" style="position:absolute;left:0;top:0;width:1920px;height:1080px;background:#fff">
+    <div class="cut" style="top:0;height:660px"><img src="../../assets/678c53989e79.jpg" style="left:0;top:0;width:1920px;height:1080px"></div>
+    <div class="cut" style="top:710px;height:370px"><img src="../../assets/678c53989e79.jpg" style="left:0;top:-660px;width:1920px;height:1080px"></div>
+    <img src="../../assets/e9aee527399d.jpg" style="left:0;top:29.3px;width:1340px;height:230.3px">
+  </div></div>
+
+  <div class="pan" id="p2">
+    <img src="../../assets/b69e00021275.jpg" style="left:96px;top:44px;width:380px">
+    <img id="code" src="../../assets/0c8f6df4716a.jpg" data-src="../../assets/0ee7a2ed1fef" style="left:120px;top:150px;width:1463px;height:605px;-webkit-mask-image:linear-gradient(to right,#000 97.5%,transparent)">
+    <img id="pv1" src="../../assets/26ce338036fb.jpg" style="left:1140px;top:742px;width:660px">
+    <img id="pv2" src="../../assets/ad6a286bf685.jpg" style="left:1140px;top:742px;width:660px">
+    <div id="allk">All Kotlin</div>
+  </div>
+
+  <div class="pan" id="p3">
+    <div class="co" style="top:54px">Endava</div><div class="co" style="top:388px">Egen</div><div class="co" style="top:722px">Bosch</div>
+    <div class="job" id="j1" style="top:54px"><div class="in"><img src="../../assets/9eed00d332f5.jpg" style="left:-20px;top:-28px;width:1600px"></div></div>
+    <div class="job" id="j2" style="top:388px"><div class="in"><img src="../../assets/6bee98ec54c1.jpg" style="left:34px;top:-40px;width:1290px"></div></div>
+    <div class="job" id="j3" style="top:722px"><div class="in"><img src="../../assets/520a747c579f.jpg" style="left:8px;top:-123px;width:1400px"></div></div>
+  </div>
+</div></div></div></div>
+<script src="../../assets/a2111c8dc08e.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+/* camera with motion blur: the whole frame smears along the pan, like a shutter */
+function blurCam(world,shell,keys,o){
+  const cam=FX.camera(world,keys,o),NS='http://www.w3.org/2000/svg',h=1/60;
+  const s=document.createElementNS(NS,'svg');s.setAttribute('width',0);s.setAttribute('height',0);s.style.position='absolute';
+  s.innerHTML='<filter id="camblur" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0 0"/></filter>';
+  document.body.appendChild(s);const g=s.querySelector('feGaussianBlur');
+  return t=>{const a=cam.at(t-h),b=cam.at(t+h),c=cam(t),z=2.4*Math.abs(Math.log(b.z/a.z))*10,lim=v=>Math.min(46,v);
+    const sx=lim(.2*Math.abs(b.x-a.x)*c.z*(1-Math.min(1,z*.25))+z*.6),sy=lim(.2*Math.abs(b.y-a.y)*c.z*(1-Math.min(1,z*.25))+z*.6);
+    if(sx<.5&&sy<.5){$(shell).style.filter='';return}
+    g.setAttribute('stdDeviation',sx.toFixed(2)+' '+sy.toFixed(2));$(shell).style.filter='url(#camblur)';};
+}
+const ready=(async()=>{
+  await document.fonts.load('700 100px "Inter Tight"');
+  await Promise.all([...document.images].map(i=>i.decode()));
+  const P2=2133,P3=4267,whyW=$('#why').offsetWidth;
+  const cam=blurCam('#world','#shell',[
+    {t:0,x:3093,y:30,z:.281},{t:1.3,x:3080,y:34,z:.29},
+    {t:2.2,x:650,y:380,z:1.42},{t:4.3,x:650,y:366,z:1.49},
+    {t:4.98,x:P2+960,y:541,z:1.0},{t:6.95,x:P2+960,y:548,z:1.045},
+    {t:7.52,x:P3+960,y:540,z:1.0},{t:10.85,x:P3+948,y:540,z:1.045},
+    {t:11.95,x:3093,y:362,z:.282},{t:13.4,x:3093,y:362,z:.275}],{start:'run',end:'run'});
+  const late=(f,from)=>t=>f(t<from?99:t);
+  const code=$('#code');
+  const fx=[cam,
+    FX.type('#why',{at:.98,style:'mask',dur:.55}),
+    FX.blurMove('#kot',{at:.9,dur:.5,from:{x:-whyW}}),
+    FX.blurMove('#q',{at:.9,dur:.5,from:{x:-whyW,o:0}}),
+    FX.marker('#page',{x:58.6,y:209.4,w:810.5,h:42},{at:2.6,dur:.75,dark:false,seed:3}),
+    FX.seq(code,{dir:code.dataset.src,count:37,fps:30,at:4.85}),
+    t=>{const on=t>=6.3||t<.0;$('#pv2').style.visibility=on?'visible':'hidden'},
+    FX.type('#allk',{at:5.62,style:'mask',dur:.7}),
+    late(FX.blurMove('#j1',{at:7.1,dur:.62,from:{x:900},ease:'out'}),4),
+    late(FX.blurMove('#j2',{at:7.2,dur:.62,from:{x:900},ease:'out'}),4),
+    late(FX.blurMove('#j3',{at:7.3,dur:.62,from:{x:900},ease:'out'}),4),
+    FX.marker('#j1 .in',{x:113,y:125,w:1097,h:54},{at:8.2,dur:.6,dark:false,seed:5}),
+    FX.marker('#j2 .in',{x:113,y:87,w:1106,h:79},{at:9.0,dur:.6,dark:false,seed:8}),
+    FX.marker('#j3 .in',{x:48,y:123,w:1116,h:60},{at:9.7,dur:.6,dark:false,seed:11}),
+    FX.type('#l1',{at:11.35,style:'mask'}),FX.type('#l2',{at:11.5,style:'mask'}),FX.type('#l3',{at:11.65,style:'mask'}),
+    FX.grain('#stage',{amount:.022})];
+  return FX.all(...fx);
+})();
+window.setTime=async t=>{const f=await ready;return f(t)};
+</script></body></html>
