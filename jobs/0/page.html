@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="layout" content="card">
+<title>Model, API, data in one expense tracker</title>
+<link rel="stylesheet" href="../../assets/92f540f98135.css">
+<style>
+@font-face { font-family: "Inter Tight"; src: url(../../assets/e1a3bd3254f9.ttf); font-weight: 100 900; }
+@font-face { font-family: "JetBrains Mono"; src: url(../../assets/bed8a5ff1b23.ttf); font-weight: 500; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0F1013; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0F1013; }
+#view { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(90deg, #000 1178px, transparent 1228px); mask-image: linear-gradient(90deg, #000 1178px, transparent 1228px); }   /* whatever the camera passes on the right ends before the speaker */
+#world { position: absolute; left: 0; top: 0; width: 1px; height: 1px; }
+#world > *, .in { position: absolute; }
+.w { font: 800 200px/1 "Inter Tight"; letter-spacing: -.025em; color: #F3F4F6; white-space: nowrap; }
+.capt { font: 500 50px/1.18 "Inter Tight"; letter-spacing: -.005em; color: #B9BCC6; white-space: nowrap; }
+.m { font: 500 54px/72px "JetBrains Mono"; font-variant-ligatures: none; color: #F3F4F6; white-space: pre; }
+.k { color: #8B8F9A; } .v { color: #A98DFF; } .g { color: #3DDC84; }
+#bill { width: 1000px; height: 886.5px; }
+#bill img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+#bsh { position: absolute; inset: 34px 26px 26px 24px; box-shadow: 0 30px 70px 6px rgba(0,0,0,.62), 0 6px 16px rgba(0,0,0,.5); }
+#bclip { position: absolute; inset: 16px 20px 22px; overflow: hidden; }
+#band { position: absolute; left: 0; right: 0; top: 0; height: 300px; background: linear-gradient(rgba(127,82,255,0), rgba(127,82,255,.34)); border-bottom: 5px solid #7F52FF; }
+.cut { background: url(../../assets/a5367dcf4551.webp) no-repeat; background-size: 1000px 886.5px; box-shadow: 0 8px 22px rgba(0,0,0,.45); }
+svg { overflow: visible; }
+.row { left: -820px; width: 740px; height: 92px; }
+.row span { position: absolute; top: 0; font: 600 52px/92px "Inter Tight"; letter-spacing: -.01em; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="view"><div id="world"></div></div></div>
+<script src="../../assets/a2111c8dc08e.js"></script>
+<script src="../../assets/b62beabe9919.js"></script>
+<script>
+// t = seconds after raw 139.51. One canvas: bill (left) - text - the app (0,0,824,1784) - below it the API line and the cloud; the saved data lands left of the app.
+const world = document.getElementById('world'), P = FX.prog, L = FX.lerp, c1 = FX.clamp01, fx = [];
+const add = (cls, x, y, html, css = '') => {
+  const e = document.createElement('div'); e.className = cls; e.innerHTML = html || '';
+  e.style.cssText = `left:${x}px;top:${y}px;` + css; world.appendChild(e); return e;
+};
+const typed = (s, t, a, d) => s.slice(0, Math.round(s.length * c1((t - a) / d)));
+const fade = (e, a, d, b = 1e9, bd = .35) => t => { const o = P(t, a, d, 'out') * (1 - P(t, b, bd, 'in')); e.style.opacity = o.toFixed(4); e.style.visibility = o > 0 ? '' : 'hidden'; };
+const line = (d, col, w, a, dur, out = 1e9) => {   // one thin line that draws itself
+  const h = add('', 0, 0, `<svg width="1" height="1"><path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></svg>`), p = h.querySelector('path');
+  p.setAttribute('pathLength', 1); p.style.strokeDasharray = '1 2';
+  fx.push(t => { const q = P(t, a, dur, 'inOut'); p.style.strokeDashoffset = (1 - q).toFixed(5); h.style.visibility = q > 0 ? '' : 'hidden'; h.style.opacity = (1 - P(t, out, .3, 'in')).toFixed(3); });
+  return h;
+};
+
+/* ---------------- request (goes in first: it comes out from under the phone) ---------------- */
+const JX = 330;
+const req = add('m', JX, 1845, '<span class="k">{ "text":</span> <span class="v">"GAURAV FOOD…"</span> <span class="k">}</span>', 'font-size:38px;line-height:70px');
+const res = add('m', JX, 1845, '<span class="k">{ "category":</span> <span class="g">"Food"</span> <span class="k">}</span>', 'font-size:38px;line-height:70px');
+
+/* ---------------- the app ---------------- */
+const appBox = add('', 0, 0), app = ExpenseApp.mount(appBox, { width: 824, radius: 72 });
+const I = ExpenseApp.ITEMS, five = I.slice(1), Q = 'How much did I spend on food last month?';
+const SAVED = [{ name: 'Gaurav Food', amount: 3800, cat: 'Food' }].concat(I.map(({ name, amount, cat }) => ({ name, amount, cat })));
+const ADD = [39.42, 39.62, 39.82, 40.02];          // the four Food rows join the total
+function tap(t, a, name) { return t > a - .28 && t < a + .6 ? { press: name, pressP: c1((t - a) / .55), touch: P(t, a - .26, .2) * (1 - P(t, a + .3, .25)) } : null; }
+function state(t) {
+  const s = Object.assign({}, tap(t, 9.2, 'fab') || tap(t, 11.0, 'cat-food') || tap(t, 12.1, 'save') || tap(t, 15.2, 'fab') || tap(t, 37.55, 'send'));
+  const go = (from, to, a) => s.screen = t < a + .42 ? { from, to, p: P(t, a, .42, 'inOut') } : to;
+  s.items = five;
+  if (t < 9.35) return s;
+  if (t < 12.3) {
+    go('list', 'add', 9.35);
+    const d = [9.98, 10.18, 10.38], n = d.filter(x => t >= x).length;
+    s.form = { amount: '250'.slice(0, n), category: t > 11.05 ? 'Food' : '', cat: P(t, 11.05, .3, 'inOut'), date: 'Today', note: typed('Swiggy', t, 11.45, .4),
+      focus: t < 10.75 ? 'amount' : t < 11.4 ? 'category' : 'note', keys: P(t, 9.62, .3, 'out') - P(t, 10.6, .3, 'in'), key: n && t < d[n - 1] + .13 ? '250'[n - 1] : null };
+    return s;
+  }
+  if (t < 15.4) { go('add', 'list', 12.3); s.form = { amount: '250', category: 'Food', date: 'Today', note: 'Swiggy' }; s.newItem = I[0]; s.add = P(t, 13.0, .5, 'inOut'); return s; }
+  if (t < 34.2) {
+    if (t < 16) { s.items = I; go('list', 'add', 15.4); } else s.screen = 'add';
+    const on = P(t, 24.6, .32, 'inOut') - P(t, 26.45, .3, 'inOut') + P(t, 27.98, .32, 'inOut') - (t > 29.8 ? 1 : 0) + P(t, 33.62, .3, 'inOut');
+    s.form = { amount: t >= 22.62 ? '3800' : '', date: t >= 22.92 ? '16 Feb' : '', note: t >= 23.2 ? 'Gaurav Food' : '', category: on > 0 ? 'Food' : '', cat: on, focus: t < 22.62 ? 'amount' : t < 28.8 ? 'category' : null };
+    if (t > 24.6 && t < 25.2) { s.press = 'cat-food'; s.pressP = (t - 24.6) / .6; }
+    return s;
+  }
+  go('add', 'ask', 34.2);
+  s.form = { amount: '3800', date: '16 Feb', note: 'Gaurav Food', category: 'Food' };
+  s.items = SAVED;
+  const q = typed(Q, t, 34.98, 2.25), last = q.slice(-1).toLowerCase(), sum = [3800, 250, 640, 40].reduce((a, n, i) => a + n * P(t, ADD[i], .2, 'inOut'), 0);
+  s.ask = { q, lines: 1, a: typed('On food last month you spent', t, 38.95, .4), total: Math.round(sum), totalP: P(t, 39.4, .22), rowsP: P(t, 40.12, .62, 'out'),
+    keys: P(t, 34.5, .35, 'out') - P(t, 37.6, .32, 'in'), key: t < 37.25 && q.length < Q.length ? last : null };
+  return s;
+}
+fx.push(t => app.set(state(t)));
+
+/* ---------------- 1. three words, then what the app is ---------------- */
+[['MODEL', 2.0], ['API', 2.65], ['DATA', 3.23]].forEach(([w, a], i) => {
+  const e = add('w', 948, 380 + i * 345, w, 'font-size:300px');
+  fx.push(FX.type(e, { at: a, by: 'line', style: 'mask', dur: .7, out: 5.0 + i * .07, outDur: .4 }));
+  const n = [2.62, 3.2, 4.4][i];
+  fx.push(t => { e.style.color = `color-mix(in srgb, #F3F4F6 ${(P(t, n, .35, 'inOut') * 100).toFixed(1)}%, #A98DFF)`; });
+});
+const side = (html, y, size, a, out) => { const e = add('w', 958, y, html, `font-size:${size}px;line-height:1.02`); fx.push(FX.type(e, { at: a, by: 'line', style: 'mask', stagger: .1, out, outDur: .35 })); return e; };
+side('Expense<br>tracker', 540, 208, 6.92, 9.0);
+const hand = side('By hand', 880, 208, 9.5, 14.95);
+fx.push(t => { hand.style.opacity = (1 - P(t, 10.58, .2, 'in') + P(t, 11.72, .4, 'out')).toFixed(3); });   // out of the way during the close-up
+side('Can it<br>fill<br>itself?', 460, 250, 15.95, 17.55);
+
+/* ---------------- 2. the real bill ---------------- */
+const BX = -2240, BY = 165, BH = 886.5, U = 1000 / 1850, RUN = BH + 300;   // U: photo px -> px on the paper
+const bill = add('', BX, BY, '<div id="bsh"></div><img src="../../assets/a5367dcf4551.webp"><div id="bclip"><div id="band"></div></div>'); bill.id = 'bill';
+const band = bill.querySelector('#band'), S0 = 19.2, SD = 1.0;
+fx.push(FX.blurMove(bill, { at: 17.75, dur: 1.0, from: { x: -1100, y: 60, o: 1 }, to: {}, ease: 'out' }));
+fx.push(t => {
+  bill.style.visibility = t > 17.6 && t < 26.6 ? '' : 'hidden';
+  bill.style.rotate = (-3.2 * (1 - P(t, 18.85, .55, 'inOut'))).toFixed(3) + 'deg';
+  const q = P(t, S0, SD, 'inOut'); band.style.transform = `translateY(${(q * RUN - 312).toFixed(2)}px)`; band.style.visibility = q > 0 && q < 1 ? '' : 'hidden';
+});
+const scanAt = y => { let a = S0, b = S0 + SD; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; P(m, S0, SD, 'inOut') * RUN < y + 16 ? a = m : b = m; } return a; };
+const br = add('', BX - 44, BY - 44, `<svg width="1088" height="975" fill="none" stroke="#F3F4F6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 104V4H104M984 4H1084V104M1084 871V971H984M104 971H4V871"/></svg>`);
+fx.push(FX.blurMove(br, { at: 18.2, dur: .55, from: { s: 1.14, o: 0 }, to: { s: 1, o: 1 }, ease: 'out' }));
+const brp = br.querySelector('path'); fx.push(t => { brp.style.opacity = (1 - P(t, 19.75, .35, 'in')).toFixed(3); br.style.visibility = t > 18.2 && t < 21 ? '' : 'hidden'; });
+
+/* the printed lines, read by the band, lifted off as text and set down in line with their fields */
+const TX = -1150, CW = 37.2, FS = 'font-size:62px';
+const READ = [   // strip on the photo, highlighted part, text, centre y next to the field
+  [[1452, 672, 1798, 832], null, '16/2/24', 820], [[432, 318, 1676, 470], null, 'GAURAV FOOD', 582], [[462, 482, 1232, 588], null, 'MESS & TIFFIN', 666], [[92, 1326, 800, 1486], [372, 1334, 734, 1452], 'Rs. 3800/-', 356]];
+READ.forEach(([r, mk, s, y], i) => {
+  const bb = r => ({ x: r[0] * U, y: r[1] * U, w: (r[2] - r[0]) * U, h: (r[3] - r[1]) * U }), box = bb(r), mb = bb(mk || r);
+  fx.push(FX.marker(bill, mb, { at: scanAt(mb.y + mb.h) + .04, dur: .3, color: '#B79CFF', dark: false, pad: 4, seed: 3 + i }));
+  const at = 20.78 + i * .08, dur = .74, tw = s.length * CW, k = tw / box.w;
+  const cx0 = BX + box.x + box.w / 2, cy0 = BY + box.y + box.h / 2, cx1 = TX + tw / 2, dx = cx1 - cx0, dy = y - cy0;
+  const cut = add('', BX + box.x, BY + box.y, '<div class="in cut"></div>', `width:${box.w}px;height:${box.h}px`), ci = cut.firstChild;
+  ci.style.cssText = `inset:0;background-position:${-box.x}px ${-box.y}px`;
+  const tx = add('m', TX, y - 36, `<span>${s}</span>`, FS), ti = tx.firstChild;
+  fx.push(FX.blurMove(cut, { at, dur, from: {}, to: { x: dx, y: dy, s: Math.min(k, 2.4) }, max: 14 }));
+  fx.push(FX.blurMove(tx, { at, dur, from: { x: -dx, y: -dy, s: 1 / Math.min(k, 2.4) }, to: {}, max: 14 }));
+  fx.push(t => {
+    const q = c1((t - at) / dur), x = P(q, .42, .3, 'inOut');
+    cut.style.visibility = q > 0 && x < 1 ? '' : 'hidden'; ci.style.opacity = (1 - x).toFixed(3);
+    tx.style.visibility = x > 0 && t < 26.9 ? '' : 'hidden'; ti.style.opacity = (x * (1 - P(t, 26.4, .35, 'in'))).toFixed(3);
+  });
+});
+
+/* ---------------- 3. text -> fields, MODEL -> category ---------------- */
+function fly(s, x0, y0, x1, y1, k, at, dur) {   // a copy of the read value goes into its field
+  const e = add('m', x0, y0 - 36, `<span>${s}</span>`, FS), i = e.firstChild, w = s.length * CW;
+  fx.push(FX.blurMove(e, { at, dur, from: {}, to: { x: x1 - x0 + w * (k - 1) / 2, y: y1 - y0, s: k }, max: 14 }));
+  fx.push(t => { const q = c1((t - at) / dur), g = P(q, .38, .2, 'inOut');
+    e.style.visibility = q > 0 && q < 1 ? '' : 'hidden'; i.style.color = `color-mix(in srgb, #1C1A21 ${(g * 100).toFixed(0)}%, #F3F4F6)`; i.style.opacity = (1 - P(q, .84, .16, 'inOut')).toFixed(3); });
+}
+fly('3800', TX + 4 * CW, 356, 166, 356, 1.52, 21.98, .7);
+fly('16/2/24', TX, 820, 84, 820, .63, 22.26, .7);
+fly('GAURAV FOOD', TX, 582, 84, 1012, .63, 22.54, .7);
+
+const homeF = [196, 1310], homeG = [JX, 2262], M0 = [-562, 624], MS = 140, MK = 172 / 140;
+const mB = add('', M0[0], M0[1] - MS / 2, '<div class="in"><div class="w in">MODEL</div></div>'), mA = mB.firstChild, mt = mA.firstChild;
+mt.style.fontSize = MS + 'px'; mA.style.cssText = `width:500px;height:${MS}px;left:0;top:0`; mB.style.cssText += `width:500px;height:${MS}px`;
+const gx = 250 * (MK - 1), gy = 0;
+fx.push(FX.blurMove(mA, { at: 26.45, dur: .85, from: {}, to: { x: homeF[0] - M0[0] + gx, y: homeF[1] - M0[1] + gy, s: MK } }));
+fx.push(FX.blurMove(mB, { at: 28.62, dur: .8, from: {}, to: { x: homeG[0] - homeF[0], y: homeG[1] - homeF[1] } }));
+fx.push(FX.type(mt, { at: 23.12, by: 'line', style: 'mask', dur: .6 }));
+fx.push(t => {
+  const inn = P(t, 26.72, .3, 'inOut') * (1 - P(t, 28.92, .16, 'inOut'));
+  mt.style.color = `color-mix(in srgb, #6442D6 ${(inn * 100).toFixed(1)}%, ${t > 32.2 && t < 34 ? '#A98DFF' : '#A98DFF'})`;
+  mB.style.visibility = t > 23 && t < 34.1 ? '' : 'hidden';
+});
+const mean = add('capt', -556, 722, 'text in,<br>category out', 'font-size:64px');
+fx.push(FX.type(mean, { at: 23.85, by: 'word', style: 'rise', dur: .5, out: 26.3, outDur: .3 }));
+line('M-642 582H-616V666H-642M-616 624H-586', '#A98DFF', 4, 22.95, .5, 26.35);
+line('M-52 624H40', '#A98DFF', 4, 24.25, .35, 26.35);
+
+/* ---------------- 4. on device ---------------- */
+const dev = add('w', -716, 1010, 'On<br>device', 'font-size:206px;line-height:1.0');
+fx.push(FX.type(dev, { at: 26.95, by: 'line', style: 'mask', stagger: .1, out: 28.65, outDur: .35 }));
+fx.push(t => { dev.style.color = `color-mix(in srgb, #3DDC84 ${(P(t, 27.9, .3, 'inOut') * 100).toFixed(1)}%, #F3F4F6)`; });
+line('M176 1310H24V624H44', '#6442D6', 5, 27.45, .55, 28.6);
+
+/* ---------------- 5. in the cloud: only this way crosses the API ---------------- */
+const LY = 1994;
+line(`M-128 ${LY}H930`, '#3A3D48', 4, 28.95, .6, 34);
+line(`M-128 ${LY}H930`, '#A98DFF', 5, 31.42, .5, 34);
+const api = add('w', -134, 1858, 'API', 'font-size:150px;line-height:.9;color:#A98DFF');
+fx.push(FX.type(api, { at: 31.36, by: 'line', style: 'mask', dur: .6 }), t => { api.style.visibility = t < 34.2 ? '' : 'hidden'; });
+const apis = add('capt', -128, 2018, 'how the app<br>asks the cloud');
+fx.push(FX.type(apis, { at: 32.0, by: 'line', style: 'rise', dur: .5 }), t => { apis.style.visibility = t < 34.2 ? '' : 'hidden'; });
+const cloud = add('w', -132, homeG[1] - 65, 'Cloud', 'font-size:130px');
+fx.push(FX.type(cloud, { at: 28.9, by: 'line', style: 'mask', dur: .6 }), t => { cloud.style.visibility = t < 34.2 ? '' : 'hidden'; });
+fx.push(FX.blurMove(req, { at: 30.05, dur: .55, from: { y: -170 }, to: {}, max: 12, ease: 'out' }));
+const rq = req.innerHTML; req.innerHTML = `<div class="in" style="position:relative">${rq}</div>`;
+fx.push(FX.blurMove(req.firstChild, { at: 31.72, dur: .55, from: {}, to: { y: 224 }, max: 12 }));
+fx.push(t => { req.style.visibility = t > 30 && t < 33.9 ? '' : 'hidden'; req.style.opacity = (1 - .62 * P(t, 32.5, .3, 'inOut')).toFixed(3); });
+const rs = res.innerHTML; res.innerHTML = `<div class="in" style="position:relative">${rs}</div>`;
+fx.push(FX.blurMove(res, { at: 32.55, dur: .6, from: { y: 330, o: 0 }, to: {}, max: 12 }));
+fx.push(FX.blurMove(res.firstChild, { at: 33.2, dur: .5, from: {}, to: { y: -200 }, max: 12, ease: 'in' }));
+fx.push(t => { res.style.visibility = t > 32.5 && t < 33.8 ? '' : 'hidden'; });
+
+/* ---------------- 6. data: what is saved, added up ---------------- */
+const data = add('w', -828, 118, 'DATA', 'font-size:206px');
+fx.push(FX.type(data, { at: 38.62, by: 'line', style: 'mask', dur: .6 }));
+fx.push(t => { data.style.color = `color-mix(in srgb, #F3F4F6 ${(P(t, 39.9, .4, 'inOut') * 100).toFixed(1)}%, #A98DFF)`; });
+const datas = add('capt', -820, 336, 'what the app has saved', 'font-size:56px');
+fx.push(FX.type(datas, { at: 38.9, by: 'word', style: 'rise', dur: .45 }));
+let nf = 0;
+SAVED.forEach((it, i) => {
+  const e = add('row', -820, 448 + i * 92, `<div class="in" style="width:740px;height:92px"><span style="left:0">${it.name}</span><span style="left:398px;font-weight:500">${it.cat}</span><span style="right:0">${ExpenseApp.money(it.amount)}</span></div>`);
+  const inn = e.firstChild, [n, c, a] = inn.children, food = it.cat === 'Food', at = food ? ADD[nf++] : 0;
+  fx.push(FX.blurMove(e, { at: 38.1 + i * .055, dur: .5, from: { y: 60, o: 0 }, to: {}, ease: 'out' }));
+  if (food) fx.push(FX.blurMove(inn, { at: at - .14, dur: .4, from: {}, to: { x: 18 }, ease: 'out' }));
+  fx.push(t => {
+    const p = food ? P(t, at - .14, .25, 'inOut') : 0, d = P(t, 39.2, .4, 'inOut');
+    n.style.color = food ? '#F3F4F6' : `color-mix(in srgb, #5E626D ${(d * 100).toFixed(0)}%, #F3F4F6)`;
+    c.style.color = food ? `color-mix(in srgb, #A98DFF ${(d * 100).toFixed(0)}%, #8B8F9A)` : `color-mix(in srgb, #5E626D ${(d * 100).toFixed(0)}%, #8B8F9A)`;
+    a.style.color = food ? `color-mix(in srgb, #3DDC84 ${(p * 100).toFixed(0)}%, #F3F4F6)` : n.style.color;
+  });
+});
+
+/* ---------------- camera: one path over the canvas ---------------- */
+const cam = FX.camera(world, [
+  { t: 0, x: 420, y: 700, z: .66 }, { t: 1.35, x: 424, y: 712, z: .65 }, { t: 2.2, x: 1014, y: 892, z: .522 }, { t: 4.7, x: 1010, y: 892, z: .53 }, { t: 6.8, x: 894, y: 770, z: .606 }, { t: 8.5, x: 894, y: 800, z: .612 },
+  { t: 9.35, x: 900, y: 996, z: .6 }, { t: 10.5, x: 896, y: 996, z: .606 }, { t: 11.05, x: 452, y: 600, z: 1.1 }, { t: 11.5, x: 456, y: 650, z: 1.1 }, { t: 12.15, x: 890, y: 992, z: .608 },
+  { t: 13.4, x: 878, y: 860, z: .628 }, { t: 15.2, x: 872, y: 900, z: .636 }, { t: 17.45, x: 872, y: 780, z: .63 },
+  { t: 18.75, x: -1740, y: 608, z: .95 }, { t: 19.65, x: -1742, y: 612, z: .97 }, { t: 20.3, x: -1900, y: 800, z: 1.5 }, { t: 20.8, x: -1894, y: 798, z: 1.53 }, { t: 21.55, x: -1330, y: 630, z: .7 },
+  { t: 22.25, x: -163, y: 690, z: .54 }, { t: 23.85, x: -163, y: 684, z: .55 }, { t: 24.5, x: 131, y: 640, z: .775 }, { t: 25.15, x: 131, y: 640, z: .785 }, { t: 25.8, x: 412, y: 560, z: 1.22 }, { t: 26.3, x: 412, y: 566, z: 1.24 }, { t: 27.2, x: 54, y: 1146, z: .7 }, { t: 28.55, x: 60, y: 1156, z: .712 },
+  { t: 29.45, x: 414, y: 1970, z: .98 }, { t: 33.05, x: 414, y: 1984, z: 1.015 }, { t: 33.75, x: 412, y: 700, z: .92 }, { t: 34.45, x: 412, y: 960, z: .6 }, { t: 35.0, x: 412, y: 930, z: .615 },
+  { t: 36.1, x: 412, y: 396, z: 1.27 }, { t: 37.5, x: 412, y: 400, z: 1.3 }, { t: 38.45, x: -4, y: 744, z: .652 }, { t: 41.16, x: 8, y: 738, z: .664 },
+], { cx: 630, cy: 540, start: 'run', end: 'run' });
+const stage = document.getElementById('stage'), gr = FX.grain(stage, { amount: .035 }), gbox = stage.lastElementChild;   // only while the photo is on screen
+fx.push(t => { gr(t); gbox.style.display = t > 17.6 && t < 26.7 ? '' : 'none'; });
+window.setTime = FX.all(cam, fx);
+window.setTime(0);
+</script>
+</body>
+</html>
