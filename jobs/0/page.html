@@ -1,0 +1,188 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta name="layout" content="overlay">
+<!-- chapter-dive: "we travel into the next chapter" (alpha overlay, webgl, window.setTime(t)).
+     30 fps, 53 frames, cut 0.8 s (T 0 = raw 119.20). Overlay frame f = what-ai frame f - 24.
+     This page lives next to its filled copy, so all paths are the same in both; no <base tag needed.
+
+0. Brief - Claim: a new chapter starts, and it starts with the basics. Type: chapter transition. Context: speaker full
+   screen -> the aquarium world of what-ai. Audience knows: he just said what the video covers.
+Pattern: NEW - one camera move from the studio into the next chapter's own place.
+Trend notes (4 cached sheets, 2026-12-30): 1 camera whips with a real streak smear over the whole frame; 2 a soft white
+   burst as the beat, exposure then settles; 3 heavy tight type that grows and passes the lens; 4 rack focus in dark one-colour
+   photo rooms, motion that never fully stops; 5 layers at real depths, no boxes round the words.
+Point 1  Voice: "sabse pehle"  Samjhega: we left the studio, a new part starts, with the basics.
+   Dikhega: photo flash, camera whips into the sea, "New chapter / First, the basics" stands in the water by a batfish.
+Point 2  Voice: "let's understand"  Samjhega: we go into this chapter.
+   Dikhega: camera flies between the two lines, letters pass the lens, the hand with the phone comes up into view.
+End: exactly what-ai's own picture, then the overlay clears. -->
+<style>
+@font-face { font-family: IT; src: url("../../assets/e1a3bd3254f9.ttf"); font-weight: 100 900; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+canvas { position: absolute; left: 0; top: 0; }
+.cd-src { position: absolute; visibility: hidden; font-family: IT; }
+</style></head><body>
+<canvas id="cd" width="1920" height="1080"></canvas>
+<a id="cd-dir" href="../../assets/5ff3ac3ae6a6" hidden></a>
+<span class="cd-src" id="cd-tag" style="font-weight:600">New chapter</span>
+<span class="cd-src" id="cd-title" style="font-weight:800">First, the basics</span>
+<script>
+const W = 1920, H = 1080, FPS = 30, K0 = 13, K1 = 28, OFF = 24, LAST = 49;   // LAST = last fully opaque frame
+const DIR = document.getElementById('cd-dir').getAttribute('href') + '/';
+const gl = document.getElementById('cd').getContext('webgl2', { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false });
+gl.getExtension('EXT_color_buffer_float');
+const c01 = x => Math.max(0, Math.min(1, x)), lerp = (a, b, u) => a + (b - a) * u;
+const ss = (a, b, x) => { const u = c01((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+
+// ---------- shader: every shutter sample composites all layers, summed in linear light ----------
+const NL = 11, NAMES = ['reef', 'water', 'fish', 'snowA', 'hand', 'tag', 'l1', 'l2', 'snowB', 'coral', 'pass'];
+const VS = `#version 300 es
+void main(){ vec2 p = vec2(float((gl_VertexID<<1)&2), float(gl_VertexID&2)); gl_Position = vec4(p*2.-1.,0.,1.); }`;
+const over = i => `
+    if(on[${i}]==1){ vec4 A=texelFetch(D,ivec2(s,${i * 3}),0); if(A.w>0.002){ vec4 B=texelFetch(D,ivec2(s,${i * 3 + 1}),0), C=texelFetch(D,ivec2(s,${i * 3 + 2}),0);
+      vec2 u=vec2(dot(A.xyz,p),dot(B.xyz,p));
+      ${i < 2 ? `vec3 c=textureLod(T${i},u,B.w).rgb; float a=A.w; c=c*c*C.rgb; col=mix(col,c,a);`
+      : i === 4 ? `if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){ vec3 c=textureLod(T4,u,B.w).rgb; float a=A.w*max(C.w,textureLod(TM,u,max(0.,B.w-1.)).r); col=mix(col,c*c*C.rgb,a); }`
+      : (i === 3 || i === 8) ? `vec4 c=textureLod(T${i},u,B.w); vec3 r=c.rgb/max(c.a,1e-4); float a=c.a*A.w; col=mix(col,r*r*C.rgb,a);`
+      : `if(u.x>-.02&&u.x<1.02&&u.y>-.02&&u.y<1.02){ vec4 c=textureLod(T${i},u,B.w); vec3 r=c.rgb/max(c.a,1e-4); float a=c.a*A.w; col=mix(col,r*r*C.rgb,a); }`}
+    } }`;
+const FS = `#version 300 es
+precision highp float; precision highp sampler2D; out vec4 o;
+uniform sampler2D D,TM,${NAMES.map((_, i) => 'T' + i).join(',')}; uniform int N, on[${NL}]; uniform float V,F,Fe,Aw,edge,roll,endA,lift;
+float h(float n){ return fract(sin(n*127.1)*43758.5453); }
+float n1(float y){ float i=floor(y),f=fract(y); f=f*f*(3.-2.*f); return mix(h(i),h(i+1.),f); }
+float hh(vec2 q){ return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453); }
+void main(){
+  vec2 px=vec2(gl_FragCoord.x,${H}.-gl_FragCoord.y)-vec2(${W / 2}.,${H / 2}.); vec3 p=vec3(px,1.), sum=vec3(0.);
+  // water light: deeper at the left and below, where the words stand (the words themselves keep their white)
+  float g=mix(1.,.62,smoothstep(500.,-900.,px.x))*mix(1.,.5,smoothstep(120.,620.,px.y))*mix(1.,.72,smoothstep(-300.,-640.,px.y)), vg=mix(1.,g,V);
+  for(int s=0;s<N;s++){ vec3 col=vec3(0.);${NAMES.map((_, i) => over(i) + (i === 3 ? 'col*=vg;' : '')).join('')}
+    sum+=col; }
+  vec3 w=sum/float(N);
+  w*=lift;
+  // the new place streams in from the right as streaks, inside the flash
+  float y=px.y+px.x*roll, k=(n1(y/170.)-.5)*1.1+(n1(y/46.+9.)-.5)*.6+(n1(y/13.+31.)-.5)*.25;
+  float a=Aw>=1.?1.:smoothstep(0.,1.,(px.x+960.-edge+k*760.)/1150.);
+  vec3 c=sqrt(max(w,0.)); float r=length(px/vec2(960.,540.))/1.414, e=1.-(1.-Fe)*(.5-.5*cos(3.14159*clamp(r,0.,1.)));
+  float f=F*e; vec3 fc=mix(vec3(.988,.992,1.),vec3(.953,.973,1.),r);
+  float al=f+(1.-f)*a; vec3 out3=f*fc+(1.-f)*a*c;
+  out3+=(hh(gl_FragCoord.xy)-.5)/255.*step(.999,al)*float(N>1);
+  o=vec4(clamp(out3,0.,al),al)*endA;
+}`;
+function sh(t, s) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); return x; }
+const P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(P);
+if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(P));
+gl.useProgram(P); gl.bindVertexArray(gl.createVertexArray()); const U = n => gl.getUniformLocation(P, n);
+const tex = {}, unit = n => n === 'D' ? 0 : n === 'mask' ? 1 : 2 + NAMES.indexOf(n);
+gl.uniform1i(U('D'), 0); gl.uniform1i(U('TM'), 1); NAMES.forEach((n, i) => gl.uniform1i(U('T' + i), 2 + i));
+function up(n, img, wrap) {
+  const t = tex[n] || (tex[n] = { t: gl.createTexture() }); t.w = img.width; t.h = img.height;
+  gl.activeTexture(gl.TEXTURE0 + unit(n)); gl.bindTexture(gl.TEXTURE_2D, t.t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
+  const p = (a, b) => gl.texParameteri(gl.TEXTURE_2D, a, b), w = wrap || gl.CLAMP_TO_EDGE;
+  p(gl.TEXTURE_WRAP_S, w); p(gl.TEXTURE_WRAP_T, w); p(gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); p(gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+}
+
+// ---------- words and drifting specks, drawn once into textures ----------
+const SS = 2, PAD = 90, LEFT = -806;                    // text texture scale, soft-shade margin, left edge of the words
+function word(n, txt, wt, size, ls) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), set = () => { g.font = `${wt} ${size * SS}px IT`; g.letterSpacing = ls * size * SS + 'px'; g.textBaseline = 'alphabetic'; };
+  set(); const w = Math.ceil(g.measureText(txt).width / SS); c.width = (w + 2 * PAD) * SS; c.height = Math.round(size * 1.05 + 2 * PAD) * SS; set();
+  g.fillStyle = '#F3F4F6'; g.shadowColor = 'rgba(1,14,34,.5)'; g.shadowBlur = 56 * SS; g.fillText(txt, PAD * SS, (PAD + size * .8) * SS); g.shadowColor = 'transparent'; g.fillText(txt, PAD * SS, (PAD + size * .8) * SS);
+  up(n, c); return { w: w + 2 * PAD, h: c.height / SS };
+}
+function split(s) {                                     // two balanced lines, first at a comma
+  s = s.trim(); const i = s.indexOf(','); if (i > 0 && i < s.length - 2) return [s.slice(0, i + 1), s.slice(i + 1).trim()];
+  const w = s.split(/\s+/); if (w.length < 2 || s.length < 11) return [s, ''];
+  let b = 1, d = 1e9; for (let k = 1; k < w.length; k++) { const x = Math.abs(w.slice(0, k).join(' ').length - w.slice(k).join(' ').length); if (x < d) { d = x; b = k; } }
+  return [w.slice(0, b).join(' '), w.slice(b).join(' ')];
+}
+function snow(n, seed, count, r0, r1) {
+  const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'); let x = seed; const R = () => (x = (x * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < count; i++) { const r = lerp(r0, r1, R() ** 3), X = 40 + R() * 944, Y = 40 + R() * 944, a = lerp(.10, .42, R()), G = g.createRadialGradient(X, Y, 0, X, Y, r); G.addColorStop(0, `rgba(170,214,230,${a})`); G.addColorStop(.5, `rgba(150,204,226,${a * .6})`); G.addColorStop(1, 'rgba(150,204,226,0)'); g.fillStyle = G; g.beginPath(); g.arc(X, Y, r, 0, 7); g.fill(); }
+  up(n, c, gl.REPEAT);
+}
+
+// ---------- camera ----------
+const T1 = .07, TW = .62, WHIP = 7000;                  // whip: starts in the flash, long eased tail
+const PU0 = 1.17, PU1 = 1.62, DEEP = 1.85;              // the push through the words
+const whip = T => { const u = c01((T - T1) / (TW - T1)); return (1 - u) ** 5; };
+const push = T => { const u = c01((T - PU0) / (PU1 - PU0)); return u < .5 ? 4 * u ** 3 : 1 - 4 * (1 - u) ** 3; };
+function cam(T) {
+  const w = whip(T), e = push(T), aim = ss(.95, 1.36, T);
+  return { x: -WHIP * w - 250 * aim, y: 60 * w - 6 * aim, c: -.10 * w + .10 * (T - .45) + DEEP * e, roll: -.055 * w ** .6 + .006 * (T - .45) * (1 - e), e, w };
+}
+const hand = T => { const u = c01((T - 1.34) / (PU1 - 1.34)); return (1 - u) ** 3 * (1 + .6 * u); };
+let L1, L2, LT;                                         // word boxes
+const box = (l, x, base, size) => ({ x: x - PAD + l.w / 2, y: base - size * .8 - PAD + l.h / 2, w: l.w, h: l.h });
+// one entry per layer: rest place (px from centre, at camera 0), width, depth, blur radius, opacity, tint
+function scene(T, C) {
+  const rack = ss(1.2, 1.44, T), near = d => ss(.05, .30, 1 - C.c / d), m = ss(1.24, 1.46, T), fw = 610;
+  return {
+    reef: { d: 3.2, x: -70, y: -20, w: 3060, r: 3 + 30 * rack, a: 1, tint: [.22, .60, .80] },
+    fish: { d: 2.2, x: lerp(636 - 40 * T, 300, m), y: lerp(20, 225, m), w: fw, r: 1 + 46 * rack, a: 1 - ss(1.38, 1.48, T), tint: [.40, .62, .82] },
+    snowA: { d: 1.5, x: 0, y: -10 * T, w: 1500, r: 0, a: .8 * (1 - ss(1.42, 1.56, T)) * ss(.1, .3, T), tile: 1, tint: [.5, .8, .95] },
+    tag: { d: 1.10, ...LT, r: 0, a: near(1.10) },
+    l1: { d: 1.0, ...L1, r: 0, a: near(1.0) },
+    l2: { d: .94, ...L2, r: 0, a: L2.w ? near(.94) : 0 },
+    snowB: { d: .62, x: 0, y: -16 * T, w: 1900, r: 3, a: .55 * ss(.1, .3, T) * near(.62), tile: 1, tint: [.4, .7, .9] },
+    coral: { d: .50, x: 650, y: 520, w: 1300, r: 13, a: near(.50), tint: [.30, .44, .52] },
+    pass: { d: .42, x: -2350, y: 170, w: 1560, r: 20, a: 1, tint: [.18, .32, .46] },
+  };
+}
+// frame-space map of a layer -> [a,b,c, d,e,f] with uv = M * (px, 1)
+function inv(sx, sy, tx, ty, ro) { const c = Math.cos(ro), s = Math.sin(ro); return [c / sx, s / sx, .5 - (c * tx + s * ty) / sx, -s / sy, c / sy, .5 - (-s * tx + c * ty) / sy]; }
+const NMAX = 160, data = new Float32Array(NMAX * NL * 3 * 4), dt = gl.createTexture();
+const pre = {}; let shown = -1;
+
+function draw(t) {
+  const f = Math.round(t * FPS * 1000) / 1000, T = f / FPS, still = f >= LAST - .01;
+  const k = Math.max(K0, Math.min(K1, Math.round(f) - OFF));
+  if (k !== shown) { up('water', pre['w' + k], gl.MIRRORED_REPEAT); up('hand', pre['h' + k]); up('mask', pre['m' + k]); shown = k; }
+  const C0 = cam(T - .01), C1 = cam(T + .01), sp = Math.hypot(C1.x - C0.x, C1.y - C0.y) + 900 * Math.abs(C1.c - C0.c);
+  const N = still ? 1 : Math.min(NMAX, Math.max(28, T < 1 ? Math.ceil(sp / 2.5) : 0, T > 1.42 && T < 1.6 ? 96 : T > 1.26 && T <= 1.42 ? NMAX : 0)), on = new Array(NL).fill(0); data.fill(0);
+  for (let s = 0; s < N; s++) {
+    const v0 = (s + .5) / N, Ts = N === 1 ? T : T + (v0 + .35 * Math.sin(6.28319 * v0) / 6.28319 - .5) * .68 / FPS, C = cam(Ts), S = scene(Ts, C);
+    const jr = Math.sqrt((s * .5698403 + .5) % 1), ja = 6.28319 * ((s * .7548777 + .5) % 1), jx = N === 1 ? 0 : jr * Math.cos(ja), jy = N === 1 ? 0 : jr * Math.sin(ja);
+    const put = (n, M, alpha, lod, tint, full) => { const i = NAMES.indexOf(n); if (alpha <= .002) return; on[i] = 1; data.set([M[0], M[1], M[2], alpha], (i * 3 * NMAX + s) * 4); data.set([M[3], M[4], M[5], lod], ((i * 3 + 1) * NMAX + s) * 4); data.set([...(tint || [1, 1, 1]), full || 0], ((i * 3 + 2) * NMAX + s) * 4); };
+    const D0 = cam(Ts - .3 / FPS / N), D1 = cam(Ts + .3 / FPS / N);
+    for (const n in S) {
+      const l = S[n], z = l.d - C.c; if (z < .02 || l.a <= .002 || Ts > 1.5) continue;
+      const g = l.d / z, sx = l.w * g, X = (l.x * l.d - C.x) / z, Y = (l.y * l.d - C.y) / z, tx = tex[n], h = l.h || (l.tile ? l.w : l.w * tx.h / tx.w), blur = l.r * (n === 'reef' || n === 'fish' ? 1 : g);
+      const step = Math.hypot((D1.x - D0.x) / z, (D1.y - D0.y) / z) + Math.abs(D1.c - D0.c) / z * 500;
+      const lod = Math.log2(Math.max(1, tx.w / sx * Math.max(1, blur * 2.6 / Math.sqrt(N), step * .6)));
+      put(n, inv(sx, h * g, X + jx * blur, Y + jy * blur, C.roll), l.a, lod, l.tint);
+    }
+    // landing: what-ai's own water and its hand with the phone
+    const rest = 1 - C.e, wa = ss(1.33, 1.465, Ts);
+    if (wa > 0) { const z = 1 - .13 * rest * 2; put('water', inv(W * z, H * z, -26 * rest, 0, C.roll * rest), wa, 0); }
+    const he = hand(Ts), full = ss(46, 49, Ts * FPS);
+    if (Ts > 1.34) { const y = 1010 * he, z = 1 - .10 * he, b = N === 1 ? 0 : 26 * he; put('hand', inv(W * z, H * z, 60 * he + jx * b, y + jy * b, -.05 * he), 1, Math.log2(Math.max(1, b * 2.6 / Math.sqrt(N), (hand(Ts + .3 / FPS / N) - hand(Ts - .3 / FPS / N)) * -1010 * .8)), null, full); }
+  }
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, dt); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, NMAX, NL * 3, 0, gl.RGBA, gl.FLOAT, data);
+  for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
+  // flash: peak at frame 2, one frame of hold so the speaker is gone before the sea is there
+  const u = c01((f - 2) / 8), FL = [.10, .52, .90, .84, .52, .30, .17, .09, .04, .015, 0], i0 = Math.max(0, Math.min(9, Math.floor(f))), F = f >= 10 ? 0 : lerp(FL[i0], FL[i0 + 1], f - i0);
+  gl.uniform1i(U('N'), N); gl.uniform1iv(U('on[0]'), on);
+  gl.uniform1f(U('F'), F); gl.uniform1f(U('Fe'), .90 - .25 * u); gl.uniform1f(U('lift'), 1 + 1.1 * F);
+  gl.uniform1f(U('V'), 1 - ss(1.28, 1.48, T)); gl.uniform1f(U('roll'), .06);
+  gl.uniform1f(U('Aw'), f >= 6 ? 1 : 0); gl.uniform1f(U('edge'), f < 1.5 ? 4200 : [1500, 150, -1300, -1750][Math.max(0, Math.min(3, Math.round(f) - 2))]);
+  gl.uniform1f(U('endA'), f <= LAST + .01 ? 1 : [1, .74, .38, .12, 0][Math.min(4, Math.round(f) - LAST)]);
+  gl.viewport(0, 0, W, H); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish();
+}
+let ok = false; window.setTime = t => { if (ok) draw(t); };
+window.renderReady = (async () => {
+  const load = async (n, file) => { const i = new Image(); i.src = DIR + file; await i.decode(); pre[n] = i; };
+  const jobs = [load('reef', 'reef.webp'), load('fish', 'fish.png'), load('coral', 'coral.png')];
+  for (let k = K0; k <= K1; k++) jobs.push(load('w' + k, `w${k}.webp`), load('h' + k, `h${k}.webp`), load('m' + k, `m${k}.png`));
+  await Promise.all([...jobs, document.fonts.load('800 200px IT', 'A'), document.fonts.load('600 60px IT', 'A')]);
+  up('reef', pre.reef, gl.MIRRORED_REPEAT); up('fish', pre.fish); up('coral', pre.coral); up('pass', pre.fish);
+  snow('snowA', 77, 90, 2.5, 7); snow('snowB', 4021, 26, 7, 20);
+  const [a, b] = split(document.getElementById('cd-title').textContent), g = document.createElement('canvas').getContext('2d');
+  g.font = '800 100px IT'; g.letterSpacing = '-2.9px'; const wide = Math.max(g.measureText(a).width, g.measureText(b).width), S = Math.min(238, 1190 / wide * 100), LH = S * .97;
+  const y1 = b ? -4 - S * .06 : S * .3, y2 = y1 + LH; L1 = box(word('l1', a, 800, S, -.029), LEFT, y1, S);
+  L2 = b ? box(word('l2', b, 800, S, -.029), LEFT, y2, S) : { x: 0, y: 0, w: 0, h: 1 }; if (!b) up('l2', document.createElement('canvas'));
+  LT = box(word('tag', document.getElementById('cd-tag').textContent, 600, 66, -.013), LEFT + 8, y1 - S * .80 - 34, 66);
+  ok = true; draw(0);
+})();
+</script></body></html>
