@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta name="layout" content="overlay">
+<!-- camera-flash: one small, soft photo flash over a hard cut (alpha overlay, window.setTime(t)).
+     30 fps, dur 0.40 s (12 frames), cut = 0.0667 s (frame 2 = the peak). Only light: no text, no {{fields}}.
+     Trend notes (4 cached sheets in media/trends/transition, stills only): full-frame white is used as the beat between
+     shots; one preset keeps it soft with slightly darker edges. That is the look here. The timing is from the brief.
+     The edges sit a little under the centre at the peak and die a little sooner, like the fall-off of a real strobe. -->
+<style>
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+#cf-light { position: absolute; inset: 0; }
+</style>
+</head><body>
+<div id="cf-light"></div>
+<script>
+const FPS = 30, PEAK_F = 2, END_F = 10;                // frames: the cut, first fully clear frame
+const START = 0.08, PEAK = 0.86, TAU = 2.0;            // alpha at frame 0, alpha at the peak, decay (frames)
+const light = document.getElementById('cf-light');
+
+function centre(f) {                                   // alpha in the middle at frame f
+  if (f <= PEAK_F) return START + (PEAK - START) * Math.max(0, f) / PEAK_F;
+  if (f >= END_F) return 0;
+  const u = (f - PEAK_F) / (END_F - PEAK_F);
+  return PEAK * Math.exp(-(f - PEAK_F) / TAU) * (1 - u * u * u);   // strobe decay, eased to a true zero
+}
+const edge = f => 0.90 - 0.25 * Math.min(1, Math.max(0, f - PEAK_F) / (END_F - PEAK_F));   // corner / centre
+
+window.setTime = t => {
+  const f = Math.round(t * FPS * 1000) / 1000, a = centre(f), e = edge(f);
+  if (a <= 0) { light.style.background = 'none'; return; }
+  const stop = (u, rgb) => {                           // smooth (cosine) fall-off, so no visible ring
+    const k = 1 - (1 - e) * (0.5 - 0.5 * Math.cos(Math.PI * u));
+    return `rgba(${rgb},${(a * k).toFixed(4)}) ${(u * 100).toFixed(0)}%`;
+  };
+  light.style.background = 'radial-gradient(ellipse farthest-corner at 50% 50%,' + [
+    stop(0, '252,253,255'), stop(0.25, '251,253,255'), stop(0.5, '249,252,255'),
+    stop(0.75, '246,250,255'), stop(1, '243,248,255')].join(',') + ')';
+};
+window.setTime(0);
+</script>
+</body></html>
